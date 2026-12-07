@@ -1,0 +1,29 @@
+services:
+  mock-llm:
+    build: .
+    container_name: aegis-mock-llm
+    command: ["uvicorn", "lab.mock_llm:app", "--host", "0.0.0.0", "--port", "11434"]
+    ports:
+      - "11434:11434"
+
+  aegis-proxy:
+    build: .
+    container_name: aegis-proxy
+    depends_on:
+      - mock-llm
+    environment:
+      - AEGIS_UPSTREAM_URL=http://mock-llm:11434
+      - AEGIS_POLICY_PATH=/app/policies/default.yaml
+    ports:
+      - "8000:8000"
+
+  vuln-rag-bot:
+    build: .
+    container_name: aegis-vuln-rag-bot
+    depends_on:
+      - aegis-proxy
+    environment:
+      - LLM_BASE_URL=http://aegis-proxy:8000/v1
+    command: ["uvicorn", "lab.vuln_rag_bot:app", "--host", "0.0.0.0", "--port", "8081"]
+    ports:
+      - "8081:8081"

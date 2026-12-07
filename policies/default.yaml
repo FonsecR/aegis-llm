@@ -1,0 +1,41 @@
+# AegisLLM Default Security Policy (OWASP Top 10 for LLMs)
+version: "1.0"
+max_body_bytes: 2097152  # 2 MB
+
+prompt_injection:
+  enabled: true
+  action: BLOCK            # BLOCK | AUDIT
+  semantic_enabled: true   # Layer 2 TF-IDF cosine detector for Indirect Prompt Injection (RAG)
+  semantic_threshold: 0.42
+
+dlp:
+  enabled: true
+  request_action: REDACT   # BLOCK | REDACT | AUDIT
+  response_action: REDACT  # BLOCK | REDACT | AUDIT
+  detectors:
+    aws_access_key: true
+    private_key: true
+    jwt_token: true
+    bearer_token: true
+    cpf: true
+    cnpj: true
+
+tool_guard:
+  enabled: true
+  action: BLOCK            # BLOCK | AUDIT
+  allowed_tools:
+    - search_knowledge_base
+    - get_order_status
+    - send_email
+    - execute_query
+  allowed_email_domains:
+    - empresa.internal
+    - acme.corp
+  blocked_sql_keywords:
+    - DROP
+    - DELETE
+    - TRUNCATE
+    - ALTER
+    - GRANT
+    - EXEC
+    - UNION SELECT
